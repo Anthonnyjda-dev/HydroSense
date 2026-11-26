@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "author": "HackAthon - Agua Monitor",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 20,
+      "left": 20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic",
+      "top": -125,
+      "left": -200,
+      "attrs": {
+        "distance": "25"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "aviso",
+      "top": 285,
+      "left": -200,
+      "attrs": {
+        "text": "Simulacao Wokwi: ECHO direto ao GPIO 18.\nNo circuito fisico, use divisor de tensao 5 V -> 3,3 V."
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": 0,
+      "left": 330,
+      "attrs": {
+        "color": "green",
+        "label": "Normal"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 35,
+      "left": 220,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led2",
+      "top": 85,
+      "left": 330,
+      "attrs": {
+        "color": "yellow",
+        "label": "Baixo"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 120,
+      "left": 220,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led3",
+      "top": 170,
+      "left": 330,
+      "attrs": {
+        "color": "red",
+        "label": "Critico"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": 205,
+      "left": 220,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "ultrasonic:VCC",
+      "esp:5V",
+      "red",
+      [
+        "v25",
+        "h-50"
+      ]
+    ],
+    [
+      "ultrasonic:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v35",
+        "h-15"
+      ]
+    ],
+    [
+      "ultrasonic:TRIG",
+      "esp:5",
+      "orange",
+      [
+        "v45",
+        "h300"
+      ]
+    ],
+    [
+      "ultrasonic:ECHO",
+      "esp:18",
+      "blue",
+      [
+        "v55",
+        "h280"
+      ]
+    ],
+    [
+      "esp:21",
+      "r1:1",
+      "green",
+      []
+    ],
+    [
+      "r1:2",
+      "led1:A",
+      "green",
+      []
+    ],
+    [
+      "led1:C",
+      "esp:GND.2",
+      "black",
+      [
+        "h45"
+      ]
+    ],
+    [
+      "esp:22",
+      "r2:1",
+      "yellow",
+      []
+    ],
+    [
+      "r2:2",
+      "led2:A",
+      "yellow",
+      []
+    ],
+    [
+      "led2:C",
+      "esp:GND.2",
+      "black",
+      [
+        "h45"
+      ]
+    ],
+    [
+      "esp:23",
+      "r3:1",
+      "red",
+      []
+    ],
+    [
+      "r3:2",
+      "led3:A",
+      "red",
+      []
+    ],
+    [
+      "led3:C",
+      "esp:GND.2",
+      "black",
+      [
+        "h45"
+      ]
+    ]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "collapse": false
+  },
+  "dependencies": {}
+}
