@@ -1,13 +1,13 @@
 # Água Monitor — ESP32 + HC-SR04 + painel web
 
-# Integrantes:
-PEDRO HENRYQUE 
-ANTHONNY JOSÉ
-LEANDRO FARIAS
-RAFAEL LIMA
-GUILHERME BRANDÃO
-
 Protótipo acadêmico para acompanhar a reserva de água, emitir alertas e consultar **retirada estimada** por dia, semana, mês ou ano. Desenvolvido para o hackathon com contexto de aplicação na Farolândia, Aracaju. Ainda não validado numa instalação real.
+
+# Integrantes:
+- PEDRO HENRYQUE 
+- ANTHONNY JOSÉ
+- LEANDRO FARIAS
+- RAFAEL LIMA
+- GUILHERME BRANDÃO
 
 ## O que mudou
 
