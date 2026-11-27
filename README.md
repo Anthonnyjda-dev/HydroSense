@@ -129,6 +129,11 @@ python -m unittest discover -s tests -v
 
 Cobrem limites, recarga, falha e retomada, duplicatas, reinício, intervalo sem cobertura, mudança de capacidade, ruído, semana/mês/ano, ano bissexto, filtros e persistência. A validação automatizada não substitui o teste do circuito no Wokwi nem ensaio físico.
 
+## Protótipos e demonstração
+
+- 🎨 [Protótipo da interface no Figma](https://www.figma.com/proto/B54Es1RJVQKHkBp1kSsONw/Caixa-Alerta-%E2%80%93-prot%C3%B3tipo-mobile?node-id=1-34&p=f&t=Bbp3h72MPGmCNzVf-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A34&show-proto-sidebar=1)
+- 🔌 [Simulação do ESP32 e HC-SR04 no Wokwi](https://wokwi.com/projects/481796195230449665)
+
 ## Referências
 
 - https://docs.wokwi.com/parts/wokwi-hc-sr04
