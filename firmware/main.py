@@ -10,7 +10,7 @@ from config import BROKER, PORT, TOPIC, WIFI_SSID, WIFI_PASSWORD
 
 trig, echo = Pin(5, Pin.OUT), Pin(18, Pin.IN)
 verde, amarelo, vermelho = Pin(21, Pin.OUT), Pin(22, Pin.OUT), Pin(23, Pin.OUT)
-calibracao = {'capacity': 1000., 'full': 25., 'empty': 125., 'revision': 0}
+calibracao = {'capacity': 1000., 'full': 25., 'empty': 125., 'low_threshold': 30., 'revision': 0}
 boot = ubinascii.hexlify(os.urandom(8)).decode()
 seq = 0
 client = None
@@ -23,9 +23,10 @@ def receber_config(topic, payload):
     try:
         c = json.loads(payload)
         capacity, full, empty = float(c['capacity']), float(c['full']), float(c['empty'])
-        if not (1 <= capacity <= 1000000 and 2 <= full < empty <= 400 and type(c['revision']) is int):
+        threshold = float(c.get('low_threshold', 30))
+        if not (1 <= capacity <= 1000000 and 2 <= full < empty <= 400 and 1 <= threshold <= 99 and type(c['revision']) is int):
             raise ValueError('Configuracao fora dos limites')
-        calibracao = dict(capacity=capacity, full=full, empty=empty, revision=c['revision'])
+        calibracao = dict(capacity=capacity, full=full, empty=empty, low_threshold=threshold, revision=c['revision'])
         print('Configuracao recebida do painel:', calibracao)
     except Exception as exc:
         print('Configuracao rejeitada:', exc)
@@ -97,9 +98,9 @@ while True:
             verde.off()
         else:
             percentual = 100 * (c['empty'] - distance) / (c['empty'] - c['full'])
-            verde.value(percentual > 30)
-            amarelo.value(15 < percentual <= 30)
-            vermelho.value(percentual <= 15)
+            verde.value(percentual > c['low_threshold'])
+            amarelo.value(min(15, c['low_threshold']) < percentual <= c['low_threshold'])
+            vermelho.value(percentual <= min(15, c['low_threshold']))
             print('Nivel: {:.1f}% | volume estimado: {:.1f} L'.format(percentual, percentual * c['capacity'] / 100))
         seq += 1
         mensagem = json.dumps(dict(boot=boot, seq=seq, distance=distance, revision=c['revision']))

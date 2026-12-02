@@ -7,7 +7,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 LOCAL = timezone(timedelta(hours=-3))  # Aracaju
-DEFAULT = {'capacity': 1000.0, 'full': 25.0, 'empty': 125.0, 'revision': 1}
+DEFAULT = {'capacity': 1000.0, 'full': 25.0, 'empty': 125.0, 'low_threshold': 30.0, 'revision': 1}
 
 
 def validate_config(c):
@@ -18,6 +18,9 @@ def validate_config(c):
         raise ValueError('Capacidade deve estar entre 1 e 1.000.000 litros.')
     if not 2 <= float(c['full']) < float(c['empty']) <= 400:
         raise ValueError('Use 2 <= distancia cheia < distancia vazia <= 400 cm.')
+    threshold = c.get('low_threshold', 30.0)
+    if isinstance(threshold, bool) or not math.isfinite(float(threshold)) or not 1 <= float(threshold) <= 99:
+        raise ValueError('Limite de alerta deve estar entre 1% e 99%.')
 
 
 def level(distance, config):
@@ -31,7 +34,7 @@ def level(distance, config):
         return None, None, 'ABAIXO_LIMITE_DISTANCIA'
     percent = 100 * (config['empty'] - distance) / (config['empty'] - config['full'])
     liters = percent * config['capacity'] / 100
-    status = 'CRITICO' if percent <= 15 else 'BAIXO' if percent <= 30 else 'NORMAL'
+    status = 'CRITICO' if percent <= min(15, config.get('low_threshold', 30.0)) else 'BAIXO' if percent <= config.get('low_threshold', 30.0) else 'NORMAL'
     return percent, liters, status
 
 
@@ -81,14 +84,16 @@ class Store:
 
     def config(self):
         with self.connect() as db:
-            return json.loads(db.execute("SELECT value FROM settings WHERE key='config'").fetchone()[0])
+            return {**DEFAULT, **json.loads(db.execute("SELECT value FROM settings WHERE key='config'").fetchone()[0])}
 
-    def set_config(self, capacity, full, empty):
-        c = dict(capacity=float(capacity), full=float(full), empty=float(empty))
+    def set_config(self, capacity, full, empty, low_threshold=None):
+        if low_threshold is None:
+            low_threshold = self.config()['low_threshold']
+        c = dict(capacity=float(capacity), full=float(full), empty=float(empty), low_threshold=float(low_threshold))
         validate_config(c)
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            old = json.loads(db.execute("SELECT value FROM settings WHERE key='config'").fetchone()[0])
+            old = {**DEFAULT, **json.loads(db.execute("SELECT value FROM settings WHERE key='config'").fetchone()[0])}
             if all(c[k] == old[k] for k in c):
                 return old
             c['revision'] = old['revision'] + 1
@@ -111,7 +116,7 @@ class Store:
             last_seq = db.execute('SELECT MAX(seq) FROM readings WHERE boot=?', (boot,)).fetchone()[0]
             if last_seq is not None and seq <= last_seq:
                 return False
-            c = json.loads(db.execute("SELECT value FROM settings WHERE key='config'").fetchone()[0])
+            c = {**DEFAULT, **json.loads(db.execute("SELECT value FROM settings WHERE key='config'").fetchone()[0])}
             percent, liters, status = level(distance, c)
             if msg.get('revision') != c['revision']:
                 percent, liters, status = None, None, 'CONFIG_PENDENTE'

@@ -71,4 +71,12 @@ class Tests(unittest.TestCase):
         for args in ((0,25,125),(500,125,25),(500,1,125),(500,25,401)):
             with self.assertRaises(ValueError):self.db.set_config(*args)
 
+    def test_configurable_low_alert_and_over_capacity(self):
+        c = self.db.set_config(500, 25, 125, 40)
+        self.assertEqual(level(85, c)[2], 'BAIXO')
+        self.assertEqual(level(110, c)[2], 'CRITICO')
+        self.assertIsNone(level(24, c)[1])
+        with self.assertRaises(ValueError):
+            self.db.set_config(500, 25, 125, 100)
+
 if __name__=='__main__':unittest.main()

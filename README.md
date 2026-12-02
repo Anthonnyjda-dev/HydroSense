@@ -1,5 +1,22 @@
 # Água Monitor — ESP32 + HC-SR04 + painel web
 
+## Interface HydroSense
+
+Execute na raiz do projeto com Python 3.10 ou superior:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Abra o endereço exibido pelo Streamlit. A navegação lateral reúne **Visão geral**, **Consumo** e **Configurações e alertas**. Selecione **Sensor / Wokwi** e clique **Conectar ao Wokwi** para receber leituras; o histórico já salvo fica visível mesmo sem conexão. O modo **Demonstração fictícia** é identificado em todas as seções e nunca grava leituras reais.
+
+Em **Configurações e alertas**, informe a capacidade real, as distâncias de calibração e o limite de nível baixo (1% a 99%). Até 15%, ou até o limite configurado se este for menor, o estado é crítico; acima disso e até o limite, é baixo. A mesma configuração é enviada ao ESP32 e usada pelos LEDs. Uma alteração reinicia a referência de consumo; leituras anteriores preservam o cálculo feito na época. Medições fora das distâncias calibradas são inválidas e não produzem volume acima da capacidade.
+
+**Abastecimento** aparece como “Não monitorado”: não existe sensor ou campo de backend que informe o estado da rede. O consumo é retirada estimada a partir das quedas observadas. Períodos sem registros não recebem totais estimados. As logos estão em `assets/`: normal em área clara, negativa na barra escura e símbolo como ícone compacto.
+
 Protótipo acadêmico para acompanhar a reserva de água, emitir alertas e consultar **retirada estimada** por dia, semana, mês ou ano. Desenvolvido para o hackathon com contexto de aplicação na Farolândia, Aracaju. Ainda não validado numa instalação real.
 
 ## O que mudou
