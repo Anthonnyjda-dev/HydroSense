@@ -60,15 +60,11 @@ LABELS = {
     'CONFIG_PENDENTE': 'Aguardando o ESP32 aplicar a configuração',
 }
 
-def open_settings():
-    st.session_state['nav'] = 'Configurações e alertas'
-
 @st.fragment(run_every='5s')
 def overview():
     config = store.config()
     st.title('Visão geral')
-    st.caption('A configuração da caixa está disponível a qualquer momento, mesmo sem ESP32 conectado.')
-    st.button('Configurar minha caixa', type='primary', on_click=open_settings)
+    st.caption('Configure sua caixa em “Configurações e alertas”, na navegação lateral. Não é preciso conectar o ESP32 para salvar.')
     if demo:
         st.info('O modo fictício oferece apenas histórico de consumo. Não simula nível atual ou abastecimento.')
     else:
